@@ -817,6 +817,8 @@
     @media(max-width:960px){.pgrid{grid-template-columns:1fr 1fr}.feat{grid-template-columns:1fr}}
     @media(max-width:760px){.pgrid{grid-template-columns:1fr}section{padding-top:76px}
       .nav ul{top:70px;background:var(--navy);border-radius:0 0 12px 12px}.nav .wrap{gap:8px}}
+    .shot.pic{aspect-ratio:auto;padding-top:30px}
+    .shot.pic img{display:block;width:100%;height:auto}
   </style>
 </head>
 
@@ -870,7 +872,7 @@
     <section id="projects">
       <div class="wrap">
         <h2>Systems you can open and use</h2>
-        <p class="lead">Four working projects, live in the browser. Every preview below is the real site.</p>
+        <p class="lead">Four working projects, live in the browser. Open any of them and try it.</p>
         <div class="filters" role="group" aria-label="Filter projects">
           <button type="button" data-f="all" aria-pressed="true">All projects</button>
           <button type="button" data-f="business" aria-pressed="false">Business systems</button>
@@ -878,13 +880,14 @@
         </div>
         <div class="pgrid">
           <article class="card feat" data-cat="business">
-            <div class="shot" data-src="https://souqly-pos.web.app/">
+            <div class="shot pic">
               <div class="bar"><b></b><b></b><b></b><em>souqly-pos.web.app</em></div>
+              <img src="souqly.png" width="1585" height="709" alt="Souqly POS home page with a sample point-of-sale screen">
             </div>
             <div class="body">
               <div class="tags"><span>Point of sale</span><span>Retail</span></div>
               <h3>Souqly POS</h3>
-              <p>A point-of-sale app for ringing up orders, handling payments and keeping track of daily sales.</p>
+              <p>A point-of-sale system for shops: sales, stock, customer debts and staff in one place, in Arabic and English, on phone, tablet or computer.</p>
               <div class="links"><a class="btn solid sm" href="https://souqly-pos.web.app/" target="_blank"
                   rel="noopener">Open live demo <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div>
             </div>
@@ -1112,7 +1115,7 @@
     btn.addEventListener("click", () => setIcon(menu.classList.toggle("open")));
     menu.addEventListener("click", e => { if (e.target.tagName === "A") { menu.classList.remove("open"); setIcon(false) } });
 
-    const shots = [...document.querySelectorAll(".shot")];
+    const shots = [...document.querySelectorAll(".shot[data-src]")];
     const fit = () => shots.forEach(s => { const f = s.querySelector("iframe"); if (f) f.style.transform = "scale(" + s.clientWidth / 1280 + ")" });
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
