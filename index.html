@@ -819,10 +819,26 @@
       .nav ul{top:70px;background:var(--navy);border-radius:0 0 12px 12px}.nav .wrap{gap:8px}}
     .shot.pic{aspect-ratio:auto;padding-top:30px}
     .shot.pic img{display:block;width:100%;height:auto}
+  
+    .dials{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:48px}
+    .dial{text-align:center;font-weight:600}
+    .face svg{width:100%;max-width:170px;display:block;margin:0 auto 8px}
+    .face text{fill:var(--ink);font:700 19px var(--body)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:-40px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 50px -30px #0b1f36}
+    .stats div{padding:22px;text-align:center}
+    .stats strong{display:block;font-size:42px;line-height:1.1;color:var(--blue)}
+    .stats span{color:var(--muted);font-size:14px}
+    .progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--gold);transform-origin:0 0;transform:scaleX(0);z-index:60}
+    .totop{position:fixed;right:18px;bottom:18px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;border:2px solid var(--gold);z-index:55;opacity:0;visibility:hidden;transition:.3s}
+    .totop.show{opacity:1;visibility:visible}
+    @media(max-width:960px){.dials{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:1fr 1fr}}
+    @media(max-width:520px){.dials{grid-template-columns:1fr 1fr}}
   </style>
 </head>
 
 <body>
+  <div class="progress" aria-hidden="true"></div>
+  <a class="totop" href="#top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></a>
 
   <header class="nav">
     <div class="wrap">
@@ -868,6 +884,8 @@
         </nav>
       </div>
     </div></div>
+
+    <div class="wrap stats"><div><strong data-n="4">4</strong><span>Live projects</span></div><div><strong data-n="3">3</strong><span>Roles I work in</span></div><div><strong data-n="4">4</strong><span>Services offered</span></div><div><strong data-n="2">2</strong><span>Languages in Souqly POS</span></div></div>
 
     <section id="projects">
       <div class="wrap">
@@ -1002,6 +1020,14 @@
     <section id="skills">
       <div class="wrap">
         <h2>Tools I use</h2>
+        <div class="dials">
+          <figure class="dial" data-v="90"><div class="face"></div><figcaption>HTML</figcaption></figure>
+          <figure class="dial" data-v="85"><div class="face"></div><figcaption>CSS</figcaption></figure>
+          <figure class="dial" data-v="80"><div class="face"></div><figcaption>JavaScript</figcaption></figure>
+          <figure class="dial" data-v="75"><div class="face"></div><figcaption>Firebase</figcaption></figure>
+          <figure class="dial" data-v="90"><div class="face"></div><figcaption>E-commerce</figcaption></figure>
+          <figure class="dial" data-v="70"><div class="face"></div><figcaption>Automation</figcaption></figure>
+        </div>
         <div class="skills">
           <div class="group">
             <h3>Front end</h3>
@@ -1132,6 +1158,48 @@
       const y = scrollY + innerHeight * .3; let cur = -1;
       secs.forEach((s, i) => { if (s && s.offsetTop <= y) cur = i });
       links.forEach((a, i) => a.classList.toggle("on", i === cur));
+    }, { passive: true });
+  
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const count = (to, draw) => {
+      if (still) return draw(to);
+      let start;
+      const step = t => {
+        start ??= t;
+        const p = Math.min((t - start) / 1400, 1);
+        draw(to * (1 - (1 - p) ** 3));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const ticks = Array.from({ length: 60 }, (_, i) =>
+      `<line x1="60" y1="4" x2="60" y2="${i % 5 ? 8 : 12}" stroke="var(--muted)" stroke-width="${i % 5 ? .6 : 1.6}" transform="rotate(${i * 6} 60 60)"/>`).join("");
+    const dial = (el, v) => {
+      el.querySelector(".arc").setAttribute("stroke-dasharray", v + " 100");
+      el.querySelector(".hand").setAttribute("transform", `rotate(${v * 3.6} 60 60)`);
+      el.querySelector("text").textContent = Math.round(v) + "%";
+    };
+    const seen = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      seen.unobserve(el);
+      if (el.dataset.v) count(+el.dataset.v, v => dial(el, v));
+      else count(+el.dataset.n, v => el.textContent = Math.round(v));
+    }), { threshold: .4 });
+    document.querySelectorAll(".dial").forEach(el => {
+      el.querySelector(".face").innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true">${ticks}
+        <circle cx="60" cy="60" r="41" fill="var(--card)" stroke="var(--line)" stroke-width="7"/>
+        <circle class="arc" cx="60" cy="60" r="41" fill="none" stroke="var(--blue)" stroke-width="7" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+        <line class="hand" x1="60" y1="36" x2="60" y2="21" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/>
+        <text x="60" y="67" text-anchor="middle">0%</text></svg>`;
+      el.setAttribute("aria-label", el.textContent.trim() + " " + el.dataset.v + "%");
+      seen.observe(el);
+    });
+    document.querySelectorAll("[data-n]").forEach(el => seen.observe(el));
+    addEventListener("scroll", () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      document.querySelector(".progress").style.transform = `scaleX(${max ? scrollY / max : 0})`;
+      document.querySelector(".totop").classList.toggle("show", scrollY > 600);
     }, { passive: true });
   </script>
 </body>
