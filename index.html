@@ -71,11 +71,34 @@ footer{text-align:center;color:#666;padding:90px 20px 30px;font-size:13px}
 html,body{overflow-x:clip}
 .work>*,form>*{min-width:0}
 @media(max-width:600px){nav{padding:12px 4%;font-size:10.5px;letter-spacing:.04em}nav div{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:6px}section{padding-top:90px}footer{padding-bottom:90px}}
+nav{inset:14px 4% auto;align-items:center;flex-wrap:nowrap;padding:8px 10px;border:1px solid #ffffff1c;border-radius:99px;background:#0c0c0fb8;backdrop-filter:blur(16px);max-width:1100px;margin:auto;text-transform:none;letter-spacing:0;font-size:14px;transition:transform .35s,box-shadow .3s}
+nav.small{box-shadow:0 12px 34px #000c}nav.away{transform:translateY(-130%)}
+nav .logo{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(#fff,#8a909b);color:#08080a;font-weight:900;font-size:13px}
+nav div{gap:4px;align-items:center;flex-wrap:nowrap}
+nav div a{padding:7px 15px;border-radius:99px;color:#aaa;transition:.25s}
+nav div a:hover{color:#fff;background:#ffffff14}
+nav div a.on{color:#fff;background:#ffffff1f}
+nav div a.hire{background:#eee;color:#111;margin-left:8px}
+#bar{position:absolute;left:28px;right:28px;bottom:-1px;height:2px;background:linear-gradient(90deg,#666,#fff);transform-origin:0 0;transform:scaleX(0)}
+#burger{display:none;width:40px;height:40px;border:0;border-radius:50%;background:#ffffff14;cursor:pointer}
+#burger span{display:block;width:18px;height:2px;margin:5px auto;background:#fff;transition:.3s}
+#burger[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}
+#burger[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+@media(max-width:700px){nav{inset:10px 12px auto;padding:7px 8px;font-size:15px;letter-spacing:0}#burger{display:block}
+nav div{position:absolute;top:calc(100% + 8px);left:0;right:0;width:auto;flex-direction:column;align-items:stretch;gap:4px;padding:12px;border:1px solid #ffffff1c;border-radius:22px;background:#0c0c0ff5;text-align:center;visibility:hidden;opacity:0;transform:translateY(-8px);transition:.25s}
+nav div.open{visibility:visible;opacity:1;transform:none}
+nav div a{padding:11px}nav div a.hire{margin:6px 0 0}}
+.hint{display:inline-block;border-bottom:2px solid #777;font-weight:600;font-size:13px}
+#brick{position:static;display:block;width:100%;aspect-ratio:16/9;margin-top:20px;touch-action:pan-y;cursor:none}
+@media(max-width:600px){#brick{aspect-ratio:4/5}}
 </style>
 </head>
 <body>
 <div id="intro" title="Click to skip"><div class="dot"></div></div>
-<nav><a href="#home">Youssef Nachar</a><div><a href="#about">About</a><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div></nav>
+<nav><a class="logo" href="#home"><b>YN</b>Youssef Nachar</a>
+<button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+<div id="links"><a href="#about">About</a><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact" class="hire">Hire me</a></div><i id="bar"></i></nav>
 <header id="home"><canvas></canvas><h1 class="chrome">PORTFOLIO</h1><p>Full-Stack <em>Developer</em> · E-commerce Technical Coordinator</p></header>
 
 <section id="about"><h2 class="chrome">Intro</h2>
@@ -92,6 +115,8 @@ html,body{overflow-x:clip}
 <section id="skills"><h2 class="chrome">My <em>skills</em></h2><div class="dials"></div></section>
 
 <section id="projects"><h2 class="chrome">Selected <em>work</em></h2></section>
+
+<section id="game"><p class="hint">Try to break it. Move your mouse or finger.</p><canvas id="brick" role="img" aria-label="Brick breaker game spelling YHORA"></canvas></section>
 
 <section id="contact"><h2 class="chrome">Get in <em>touch</em></h2>
 <p class="lead">Available for freelance work. Tell me what's not working and I'll show you how I'd fix it.</p>
@@ -183,6 +208,64 @@ let lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==lastW){lastW
     const s=w.children[i]||w.appendChild(document.createElement("span"));
     s.className="chrome";s.textContent=l;await wait(110)}
   await wait(800);end();
+})();
+
+// navbar
+const nav=$("nav"),burger=$("#burger"),links=$("#links"),anchors=[...links.children];
+const menu=o=>{links.classList.toggle("open",o);burger.setAttribute("aria-expanded",o)};
+burger.onclick=()=>menu(!links.classList.contains("open"));
+links.onclick=e=>{if(e.target.closest("a"))menu(false)};
+addEventListener("click",e=>{if(!nav.contains(e.target))menu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
+let lastY=scrollY;
+const onScroll=()=>{const y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
+  nav.classList.toggle("small",y>40);
+  nav.classList.toggle("away",y>lastY&&y>400&&!links.classList.contains("open"));lastY=y;
+  $("#bar").style.transform=`scaleX(${max>0?y/max:0})`;
+  let cur="";for(const a of anchors){const t=$(a.hash);if(t.getBoundingClientRect().top<innerHeight*.4)cur=a.hash}
+  anchors.forEach(a=>a.classList.toggle("on",a.hash===cur&&!a.classList.contains("hire")))};
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+// YHORA brick breaker (5x7 pixel letters)
+(()=>{
+const c=$("#brick"),g=c.getContext("2d");
+const font={Y:"10001,10001,01010,00100,00100,00100,00100",H:"10001,10001,10001,11111,10001,10001,10001",O:"01110,10001,10001,10001,10001,10001,01110",R:"11110,10001,10001,11110,10100,10010,10001",A:"01110,10001,10001,11111,10001,10001,10001"};
+let W,H,u,bricks,ball,px,pw,user=false,on=false,last=0;
+const serve=()=>ball={x:W/2,y:H*.75,vx:(Math.random()<.5?-1:1)*W*.32,vy:-H*.6};
+function reset(){
+  const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);
+  u=W*.9/29;pw=Math.max(70,W*.16);px=W/2;bricks=[];
+  [..."YHORA"].forEach((l,i)=>font[l].split(",").forEach((row,y)=>[...row].forEach((v,x)=>{
+    if(v==="1")bricks.push({x:W*.05+(i*6+x)*u,y:H*.12+y*u})})));
+  serve();draw();
+}
+function step(dt){
+  const b=ball,py=H-22,r=6;
+  if(!user)px+=(b.x-px)*Math.min(1,dt*10);
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  if(b.x<r||b.x>W-r){b.x=Math.min(W-r,Math.max(r,b.x));b.vx*=-1}
+  if(b.y<r){b.y=r;b.vy=Math.abs(b.vy)}
+  if(b.vy>0&&b.y>py-r&&b.y<py+8&&Math.abs(b.x-px)<pw/2+r){b.vy=-Math.abs(b.vy);b.vx=(b.x-px)/(pw/2)*W*.5}
+  if(b.y>H+r)serve();
+  const i=bricks.findIndex(k=>b.x+r>k.x&&b.x-r<k.x+u&&b.y+r>k.y&&b.y-r<k.y+u);
+  if(i>=0){const k=bricks[i];(Math.abs(b.x-k.x-u/2)>Math.abs(b.y-k.y-u/2))?b.vx*=-1:b.vy*=-1;bricks.splice(i,1);if(!bricks.length)reset()}
+}
+function draw(){
+  g.clearRect(0,0,W,H);g.fillStyle="#f2f2f2";
+  for(const k of bricks)g.fillRect(k.x,k.y,u*.82,u*.82);
+  g.fillRect(px-pw/2,H-22,pw,8);g.beginPath();g.arc(ball.x,ball.y,6,0,7);g.fill();
+}
+function loop(t){
+  if(!on)return;
+  const dt=Math.min((t-last)/1000,.03);last=t;
+  for(let i=0;i<4;i++)step(dt/4);
+  draw();requestAnimationFrame(loop);
+}
+const move=e=>{user=true;px=Math.max(pw/2,Math.min(W-pw/2,e.clientX-c.getBoundingClientRect().left))};
+c.onpointermove=c.onpointerdown=move;c.onpointerleave=()=>user=false;c.onpointerup=e=>{if(e.pointerType!=="mouse")user=false};
+new IntersectionObserver(([e])=>{const was=on;on=e.isIntersecting&&!still;if(on&&!was){last=performance.now();requestAnimationFrame(loop)}}).observe(c);
+let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;reset()}});
+reset();
 })();
 </script>
 </body>
