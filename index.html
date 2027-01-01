@@ -64,7 +64,7 @@ footer{text-align:center;color:#666;padding:90px 20px 30px;font-size:13px}
 .dot::before{content:"";position:absolute;width:14px;height:64px;margin:-80px 0 0 2px;background:linear-gradient(#fff,#777);animation:spin 1.2s .4s both}
 @keyframes drop{from{transform:translateY(-45vh)}}
 @keyframes spin{from{opacity:0;transform:rotate(-200deg)}}
-#word{font-size:11vw;font-weight:900;display:flex}
+#word{letter-spacing:-.04em;line-height:1;font-size:11vw;font-weight:900;display:flex}
 #word span{display:inline-block;animation:fly .6s both cubic-bezier(.2,1.4,.4,1)}
 @keyframes fly{from{opacity:0;transform:translate(-60px,-50px) rotate(-60deg)}}
 @media(max-width:700px){.me{grid-template-columns:1fr}.me img{max-width:320px;margin:auto}.work{grid-template-columns:1fr}.work:nth-of-type(even) .pic{order:0}}
@@ -230,7 +230,16 @@ let lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==lastW){lastW
   const intro=$("#intro");
   if(still||location.hash)return start();
   intro.style.display="grid";
-  let done=false;const end=()=>{if(done)return;done=true;intro.style.opacity=0;setTimeout(()=>intro.remove(),700);start()};
+  let done=false;const end=()=>{if(done)return;done=true;start();
+    const w=$("#word"),h=$("header h1");
+    if(!w){intro.style.opacity=0;setTimeout(()=>intro.remove(),700);return}
+    // glide the word into the hero title while the black screen dissolves
+    const r=document.createRange();r.selectNodeContents(h);
+    const a=w.getBoundingClientRect(),t=r.getBoundingClientRect();
+    h.style.opacity=0;intro.style.pointerEvents="none";intro.style.transition="background 1.1s";intro.style.background="transparent";
+    w.style.transition="transform 1.1s cubic-bezier(.75,0,.2,1)";
+    w.style.transform=`translate(${t.x+t.width/2-a.x-a.width/2}px,${t.y+t.height/2-a.y-a.height/2}px) scale(${t.width/a.width})`;
+    setTimeout(()=>{h.style.opacity="";intro.remove()},1150)};
   intro.onclick=end;
   await wait(1600);
   intro.innerHTML='<div id="word" class="x">'+[..."YOUSSEF"].map((l,i)=>`<span class="chrome" style="animation-delay:${i*.08}s">${l}</span>`).join("")+"</div>";
@@ -239,7 +248,10 @@ let lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth!==lastW){lastW
   for(const [i,l] of [..."PORTFOLIO"].entries()){
     const s=w.children[i]||w.appendChild(document.createElement("span"));
     s.className="chrome";s.textContent=l;await wait(110)}
-  await wait(800);end();
+  await wait(250);
+  if(done)return;
+  [...w.children].forEach((c,i)=>c.animate([{transform:"none",filter:"brightness(1)"},{transform:"translateY(-.22em)",filter:"brightness(1.8)"},{transform:"none",filter:"brightness(1)"}],{duration:500,delay:i*55,easing:"ease-in-out"}));
+  await wait(1100);end();
 })();
 
 // navbar
