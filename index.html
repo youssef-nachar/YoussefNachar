@@ -92,6 +92,13 @@ nav div a{padding:11px}nav div a.hire{margin:6px 0 0}}
 .hint{display:inline-block;border-bottom:2px solid #777;font-weight:600;font-size:13px}
 #brick{position:static;display:block;width:100%;aspect-ratio:16/9;margin-top:20px;touch-action:pan-y;cursor:none}
 @media(max-width:600px){#brick{aspect-ratio:4/5}}
+.work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pic{width:100%;min-height:0}
+.dial i{width:min(140px,100%)}
+.dials{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+@media(max-width:700px){.work{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:56px}}
+@media(max-width:600px){summary{gap:14px;padding:18px 12px;font-size:14px}details p{padding:0 12px 20px 42px}}
+@media(max-height:500px) and (orientation:landscape){header{height:100svh;min-height:300px;padding-bottom:5vh}h1{font-size:min(14.5vw,28vh)}#brick{width:auto;height:75svh;max-width:100%;margin-inline:auto}section{padding-top:80px}}
 </style>
 </head>
 <body>
