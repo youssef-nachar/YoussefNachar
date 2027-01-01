@@ -199,7 +199,7 @@ try{const last=localStorage.getItem("formation");if(last!==null)style=(+last+1)%
 function draw(now=0){
   raf=0;let busy=!born||now-born<4500;
   cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="#dfe6f5";
-  born=born||now;
+  if(dots.length)born=born||now; // start the clock only once the image is ready
   const mx=cv.width/2,my=cv.height*.5,R=Math.max(cv.width,cv.height)*.7;
   for(const d of dots){
     const H=cv.height,W=cv.width,low=1-d.ty/H,row=Math.round(d.ty/4);
